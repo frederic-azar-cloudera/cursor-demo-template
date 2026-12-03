@@ -1,11 +1,15 @@
-import { ArrowUp, ChevronDown, Loader2, Mic, ShieldAlert, ShieldCheck, Square, Volume2, Wrench } from 'lucide-react'
+import { ArrowUp, ChevronDown, FileText, Loader2, Mic, ShieldAlert, ShieldCheck, Square, Volume2, Wrench } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { prefersReducedMotion } from '../../components/ui'
 import { sendToExpert } from '../../conversation'
 import { useT } from '../../i18n'
+import { pick, render } from '../../pack'
 import { useDemo, type ChatTurn } from '../../store'
 import type { Expert, Specialist } from '../../types'
 import { useAgents } from '../agents/agentStore'
+import { docToBody } from '../briefs/briefDoc'
+import { CitationChips } from '../governance/citations'
+import { G } from '../governance/strings'
 import { useTeamProgress } from '../agents/progress'
 import { RobotAvatar } from '../agents/RobotAvatar'
 import { ROBOT_STATUS } from '../agents/strings'
@@ -238,9 +242,32 @@ function ScriptedBody({ turn, expert, latest, large, onSend }: { turn: ChatTurn;
       </p>
       <Points points={done ? points : pointsShown} large={large} caretAt={done ? undefined : lastPoint >= 0 ? lastPoint : undefined} />
       {done && turn.visual && <AnswerVisual visual={turn.visual} large={large} />}
+      {done && a.cites && a.cites.length > 0 && (
+        <>
+          <CitationChips ids={a.cites} />
+          <SaveBrief lead={lead} points={points} cites={a.cites} expertId={expert.id} />
+        </>
+      )}
       {done && latest && <FollowUps items={followUps} expertId={expert.id} onSend={onSend} large={large} />}
       {done && <Footer text={[lead, ...points.slice(0, 3)].join('. ')} />}
     </>
+  )
+}
+
+function SaveBrief({ lead, points, cites, expertId }: { lead: string; points: string[]; cites: string[]; expertId: string }) {
+  const { pack, p, locale } = useT()
+  const docs = pack.spec.governance?.documents ?? []
+  const save = () => {
+    const st = useDemo.getState()
+    const sources = cites.map((id) => docs.find((d) => d.id === id)).filter((d) => !!d).map((d) => `${pick(d!.ref, locale)} — ${render(pack, pick(d!.title, locale), locale)}`)
+    st.saveBrief({ title: `${p(G.executiveBrief)} — ${lead.slice(0, 70)}${lead.length > 70 ? '…' : ''}`, body: docToBody([{ heading: p(G.summary), lines: [lead] }, { heading: p(G.findings), lines: points, list: true }, { heading: p(G.sources), lines: sources, list: true }]), expertId })
+    st.logAudit({ en: 'Saved executive brief', ar: 'حفظ موجز تنفيذي' }, cites.join(', '))
+    st.showToast(G.briefSaved)
+  }
+  return (
+    <button type="button" onClick={save} className="mt-2 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-secondary hover:underline" data-testid="save-brief">
+      <FileText size={13} aria-hidden /> {p(G.saveBrief)}
+    </button>
   )
 }
 

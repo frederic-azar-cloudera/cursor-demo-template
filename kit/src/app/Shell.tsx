@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { PresenterBar } from '../components/PresenterBar'
 import { SideDock } from '../features/dock/SideDock'
+import { CitationDrawer } from '../features/governance/citations'
 import { useT } from '../i18n'
 import { useDemo } from '../store'
 import { FULLSCREEN, homePath, visiblePages } from './pages'
@@ -53,7 +54,7 @@ export function Toast() {
 }
 
 /** Pages that have their own full-width layout and no expert dock beside them. */
-const NO_DOCK = ['/', '/overview', '/architecture']
+const NO_DOCK = ['/', '/overview', '/architecture', '/governance']
 
 export function Shell() {
   const { t, pack } = useT()
@@ -120,6 +121,7 @@ export function Shell() {
       </nav>
       <PresenterBar />
       <Toast />
+      {pack.spec.governance && <CitationDrawer />}
     </div>
   )
 }

@@ -27,7 +27,7 @@ CI (`.github/workflows/gates.yml`) runs all of these on every pull request and a
 | Every text is in every pack language | Missing Arabic for "…" | Add the `ar` text. Arabic is reviewed for meaning, not machine-translated word for word |
 | One spelling per name | Same name spelled differently; "X" should be spelled "Y" | Pick the spelling the customer uses, keep it once in the spec, and use `{site.ID}` in text |
 | Every key figure states its unit and basis | Count without an "of N" basis; no unit | Add `of`, or `derive` it from sites; add `unit` |
-| Numbers come from the data | "18,000" is typed in | Replace it with `{fact.ID}` or `{kpi.ID}`, adding a fact if needed |
+| Numbers come from the data | "18,000" is typed in | Replace it with `{fact.ID}` or `{kpi.ID}`, adding a fact if needed; a directive or document number uses `{doc.ID}` |
 | Every value says where it came from | Assumed value has no reason; customer name assumed | Add `why`; use "Customer" until the name is given |
 | Every flagged site says why | Site is critical but has no note | Add a one-line `note` |
 | Presenter questions give the scripted answers | "Q" gets "fallback" instead of "now" | Add the question's wording to that answer's `questions` |

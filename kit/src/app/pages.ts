@@ -1,4 +1,4 @@
-import { ClipboardList, FileText, LayoutDashboard, Layers, Sparkles, Zap, type LucideIcon } from 'lucide-react'
+import { ClipboardList, FileText, LayoutDashboard, Layers, ShieldCheck, Sparkles, Zap, type LucideIcon } from 'lucide-react'
 import type { Pack } from '../pack'
 import type { UiKey } from '../terms'
 import type { PageId } from '../types'
@@ -20,6 +20,7 @@ export const PAGES: PageDef[] = [
   { id: 'sites', path: '/sites', label: 'navSites', icon: Zap, experts: true, has: (p) => p.spec.sites.length > 0 },
   { id: 'planning', path: '/planning', label: 'navPlanning', icon: ClipboardList, experts: true, has: (p) => !!p.spec.planning?.options.length },
   { id: 'briefs', path: '/briefs', label: 'navBriefs', icon: FileText, experts: true, has: (p) => p.spec.experts.length > 0 },
+  { id: 'governance', path: '/governance', label: 'navGovernance', icon: ShieldCheck, has: (p) => !!p.spec.governance },
   { id: 'architecture', path: '/architecture', label: 'navArchitecture', icon: Layers, has: () => true },
 ]
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import clouderaLogo from '../../assets/cloudera-logo.png'
 import { Segmented } from '../components/ui'
+import { PersonaSwitch } from '../features/governance/persona'
 import { useT } from '../i18n'
 import { formatDate, formatTime, toMs, type TimeWindow } from '../model/time'
 import { useDemo, type Mode } from '../store'
@@ -138,6 +139,7 @@ export function TopBar() {
       </div>
       <ClockControl />
       <div className="flex items-center gap-1.5">
+        <PersonaSwitch />
         {languages.length > 1 && (
           <button type="button" className="btn btn-ghost !px-3" onClick={() => s.setLocale(locale === 'ar' ? 'en' : 'ar')} data-testid="lang-toggle" aria-label={t('language')}>
             {locale === 'ar' ? 'EN' : 'ع'}

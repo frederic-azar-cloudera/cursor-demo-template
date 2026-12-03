@@ -76,6 +76,7 @@ export async function sendToExpert(pack: Pack, expertId: string, question: strin
   const st = useDemo.getState()
   const ctx = engineContext()
   st.pushTurn(expertId, { role: 'user', text: question })
+  st.logAudit({ en: `Asked the assistant: “${question.slice(0, 80)}”`, ar: `سؤال للمساعد: «${question.slice(0, 80)}»` }, expertId)
   let target = expertId
   if (st.mode !== 'report') {
     const r = route(pack, expertId, question, parseQuestion(pack, question, ctx), answerLocal(pack, expertId, question, ctx).kind === 'generated')

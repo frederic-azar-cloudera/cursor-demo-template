@@ -6,6 +6,7 @@ import type { LiveIncident } from '../../model/live'
 import { formatDuration, formatTime } from '../../model/time'
 import { fmtNumber } from '../../pack'
 import { useDemo } from '../../store'
+import { OutcomeChip } from '../governance/actions'
 import { incidentsInWindow, restoration } from './siteModel'
 import { SITES } from './strings'
 
@@ -69,6 +70,7 @@ export function IncidentCard({ live, selected, onSelect }: { live: LiveIncident;
         </span>
       </div>
       <div className="mt-2 text-[0.98rem] font-semibold leading-snug text-ink">{p(inc.title)}</div>
+      <OutcomeChip incidentId={inc.id} />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8rem] text-muted">
         {site && <span>{pack.regionName(site.regionId, locale)}</span>}
         <span className="flex items-center gap-1">

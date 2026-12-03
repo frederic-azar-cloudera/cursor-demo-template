@@ -1,3 +1,4 @@
+import { OutcomeChip } from '../features/governance/actions'
 import { SEVERITY_RANK } from '../pack'
 import { useT } from '../i18n'
 import { useDemo } from '../store'
@@ -30,6 +31,7 @@ export function IncidentList() {
                   {i.role && <span className="ms-2 chip bg-surface-2 !py-0 text-[0.7rem] text-secondary">{t(i.role)}</span>}
                 </div>
                 <div className="mt-1 text-[0.86rem] text-body">{r(i.impact)}</div>
+                <OutcomeChip incidentId={i.id} />
               </button>
             </li>
           )

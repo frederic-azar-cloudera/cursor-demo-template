@@ -234,6 +234,8 @@ export interface Answer {
   lead: Text
   points: Text[]
   followUps?: string[]
+  /** Ids of `governance.documents` the answer relies on, shown as inspectable citations. */
+  cites?: string[]
 }
 
 export interface Expert extends Sourced {
@@ -287,7 +289,7 @@ export interface Refusals {
 export type ViewId = 'overview' | 'report' | 'experts'
 
 /** Pages of the full app. The nav shows a page only when the pack has the data it needs. */
-export type PageId = 'experts' | 'overview' | 'sites' | 'planning' | 'briefs' | 'architecture'
+export type PageId = 'experts' | 'overview' | 'sites' | 'planning' | 'briefs' | 'architecture' | 'governance'
 
 export interface Beat {
   id: string
@@ -394,6 +396,97 @@ export interface Architecture {
   residency?: Text
 }
 
+/**
+ * Opt-in zero-trust governance layer: viewer personas with clearances, a governed record set whose
+ * personal fields are masked and whose rows are filtered per persona, lineage, applied policies,
+ * a cited document corpus, executive actions and an append-only audit trail.
+ */
+export interface Governance {
+  personas: GovPersona[]
+  defaultPersonaId: string
+  records: GovRecords
+  lineage: GovLineageStep[]
+  policies: GovPolicy[]
+  documents: GovDocument[]
+  actions: GovAction[]
+  /** Audit history before the demo moment, oldest first. */
+  audit?: GovAuditSeed[]
+  /** Where the AI runs, shown instead of "Local engine", e.g. "Sovereign model · on-premises". */
+  model?: { label: Text; residency: Text }
+}
+
+export interface GovPersona extends Sourced {
+  id: string
+  name: Text
+  clearance: Text
+  /** Regions whose rows this persona may see; omit for all regions. */
+  regionIds?: string[]
+  /** Whether personal fields are shown in clear. */
+  unmask: boolean
+}
+
+export type PiiKind = 'id' | 'phone' | 'name'
+
+export interface GovRecords {
+  label: Text
+  /** Governed table the records live in, e.g. "tawasul.petitions". */
+  table: string
+  columns: { id: string; label: Text; pii?: PiiKind }[]
+  rows: GovRow[]
+}
+
+export interface GovRow extends Sourced {
+  id: string
+  regionId: string
+  siteId?: string
+  /** When the record arrived; it is not shown before. */
+  at: LocalTime
+  urgency: Severity
+  /** Cell values by column id. Personal values are plain strings; descriptive values are Text. */
+  values: Record<string, string | Text>
+}
+
+export interface GovLineageStep {
+  node: 'stream' | 'iceberg' | 'view' | 'ai'
+  label: Text
+  detail: Text
+}
+
+export interface GovPolicy {
+  id: string
+  engine: 'ranger' | 'atlas'
+  label: Text
+  text: Text
+}
+
+export interface GovDocument extends Sourced {
+  id: string
+  /** Reference as written in citations, e.g. "Directive 402-B". Placeholders use {doc.ID}. */
+  ref: Text
+  title: Text
+  date: LocalTime
+  excerpt: Text
+}
+
+export interface GovAction extends Sourced {
+  id: string
+  label: Text
+  incidentId: string
+  /** Personas allowed to run it. */
+  personaIds: string[]
+  /** Status the incident shows once the action is taken. */
+  outcome: Text
+  /** Documents the action relies on. */
+  cites?: string[]
+}
+
+export interface GovAuditSeed {
+  at: LocalTime
+  personaId: string
+  action: Text
+  object: string
+}
+
 export interface WizardState {
   /** Next step to ask (1 to 9); 10 when the review is accepted. */
   step: number
@@ -435,6 +528,7 @@ export interface DemoSpec {
   history?: HistorySeries[]
   report?: ReportRecords
   architecture?: Architecture
+  governance?: Governance
   /** Pages to hide even when the pack has their data. */
   hidePages?: PageId[]
 }

@@ -69,11 +69,12 @@ export function kpiPhrase(r: ResolvedKpi, locale: Locale): string {
 }
 
 /**
- * Replaces {kpi.ID}, {kpi.ID.value}, {fact.ID}, {fact.ID.value}, {site.ID} and {region.ID}
+ * Replaces {kpi.ID}, {kpi.ID.value}, {fact.ID}, {fact.ID.value}, {site.ID}, {region.ID} and {doc.ID}
  * so every number and name in answers and narration comes from the pack data.
  */
 export function render(pack: Pack, text: string, locale: Locale): string {
-  return text.replace(/\{(kpi|fact|site|region)\.([A-Za-z0-9_-]+)(\.value)?\}/g, (whole, kind: string, id: string, bare?: string) => {
+  return text.replace(/\{(kpi|fact|site|region|doc)\.([A-Za-z0-9_-]+)(\.value)?\}/g, (whole, kind: string, id: string, bare?: string) => {
+    if (kind === 'doc') return pick(pack.spec.governance?.documents.find((d) => d.id === id)?.ref, locale) || whole
     if (kind === 'kpi') {
       const r = pack.kpis.find((k) => k.kpi.id === id)
       if (!r) return whole
@@ -88,6 +89,11 @@ export function render(pack: Pack, text: string, locale: Locale): string {
     if (kind === 'site') return pick(pack.site(id)?.name, locale) || whole
     return pack.regionName(id, locale) || whole
   })
+}
+
+/** Renders the placeholders of a bilingual text in every language it has. */
+export function renderText(pack: Pack, text: Text): Text {
+  return { en: render(pack, text.en, 'en'), ...(text.ar ? { ar: render(pack, text.ar, 'ar') } : {}) }
 }
 
 export function collectAssumptions(spec: DemoSpec): Assumption[] {
@@ -106,6 +112,12 @@ export function collectAssumptions(spec: DemoSpec): Assumption[] {
   spec.experts.forEach((e) => add(`experts.${e.id}`, e, `Expert: ${e.name.en}`))
   spec.alerts?.forEach((a) => add(`alerts.${a.id}`, a, `Alert: ${a.title.en}`))
   spec.planning?.options.forEach((o) => add(`planning.options.${o.id}`, o, `Response option: ${o.title.en}`))
+  const g = spec.governance
+  g?.personas.forEach((x) => add(`governance.personas.${x.id}`, x, `Persona: ${x.name.en}`))
+  g?.documents.forEach((x) => add(`governance.documents.${x.id}`, x, `Document: ${x.ref.en}`))
+  g?.actions.forEach((x) => add(`governance.actions.${x.id}`, x, `Action: ${x.label.en}`))
+  const rows = g?.records.rows.filter((r) => r.source === 'assumed') ?? []
+  if (rows.length) out.push({ path: 'governance.records.rows', label: `Records: ${rows.length} of ${g!.records.rows.length} in ${g!.records.table}`, why: rows[0].why ?? '' })
   return out
 }
 

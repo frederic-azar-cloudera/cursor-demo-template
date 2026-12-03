@@ -23,6 +23,7 @@ const pages = [
   { id: 'planning', path: '/planning', show: !!spec.planning?.options.length },
   { id: 'briefs', path: '/briefs', show: spec.experts.length > 0 },
   { id: 'architecture', path: '/architecture', show: true },
+  { id: 'governance', path: '/governance', show: !!spec.governance },
 ].filter((p) => p.show && !(spec.hidePages ?? []).includes(p.id as never))
 
 function watchErrors(page: Page) {
@@ -139,4 +140,68 @@ test('experts on request cannot be opened', async ({ page }) => {
   test.skip(!onRequest, 'Every expert is available')
   await page.goto('./#/?motion=reduced')
   await expect(page.getByTestId(`expert-chat-${onRequest!.id}`)).toBeDisabled()
+})
+
+const gov = spec.governance
+const masked = gov?.personas.find((p) => !p.unmask)
+const clear = gov?.personas.find((p) => p.unmask)
+const piiColumn = gov?.records.columns.find((c) => c.pii === 'id')
+const govUrl = (persona: string, q = '') => `./#/governance?motion=reduced&persona=${persona}${q}`
+
+test('governance: personal fields mask and unmask with the persona', async ({ page }) => {
+  test.skip(!gov || !masked || !clear || !piiColumn, 'No governance section with masking')
+  await page.goto(govUrl(masked!.id))
+  const cells = page.locator(`[data-testid$="-${piiColumn!.id}"][data-testid^="gov-cell-"]`)
+  await expect(cells.first()).toBeVisible()
+  await expect(cells.first()).toHaveAttribute('data-masked', 'true')
+  await expect(cells.first()).toHaveText(/^X+\d{4}$/)
+  await page.getByTestId(`persona-select-${clear!.id}`).click()
+  await expect(cells.first()).not.toHaveAttribute('data-masked', 'true')
+  await expect(cells.first()).not.toHaveText(/X{4}/)
+  await expect(page.getByTestId('gov-mask-banner')).toHaveAttribute('data-masked', 'false')
+})
+
+test('governance: rows are filtered to the persona regions', async ({ page }) => {
+  const limited = gov?.personas.find((p) => p.regionIds?.length)
+  test.skip(!limited, 'No persona with a row-level policy')
+  await page.goto(govUrl(limited!.id))
+  const rows = page.locator('[data-testid^="gov-row-"][data-region]')
+  await expect(page.getByTestId('gov-records')).toBeVisible()
+  for (const region of await rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-region')))) expect(limited!.regionIds).toContain(region)
+  const unlimited = gov!.personas.find((p) => !p.regionIds)
+  if (!unlimited) return
+  const before = await rows.count()
+  await page.getByTestId(`persona-select-${unlimited.id}`).click()
+  await expect.poll(() => rows.count()).toBeGreaterThan(before)
+})
+
+test('governance: an executive action updates the incident and is audited', async ({ page }) => {
+  const action = gov?.actions[0]
+  test.skip(!action, 'No executive actions')
+  const blocked = gov!.personas.find((p) => !action!.personaIds.includes(p.id))
+  const allowed = gov!.personas.find((p) => action!.personaIds.includes(p.id))!
+  if (blocked) {
+    await page.goto(govUrl(blocked.id))
+    await expect(page.getByTestId(`gov-action-locked-${action!.id}`)).toBeVisible()
+  }
+  await page.goto(govUrl(allowed.id))
+  const audit = page.getByTestId('gov-audit-table').locator('tbody tr')
+  const before = await audit.count()
+  await page.getByTestId(`gov-action-run-${action!.id}`).click()
+  await expect.poll(() => audit.count()).toBeGreaterThan(before)
+  await expect(page.getByTestId('gov-audit-chain')).toHaveAttribute('data-ok', 'true')
+  await page.getByTestId('nav-overview').click()
+  await expect(page.getByTestId(`incident-outcome-${action!.incidentId}`).first()).toBeVisible()
+})
+
+test('governance: cited answers open the source document', async ({ page }) => {
+  const cited = spec.experts.flatMap((e) => e.answers.map((a) => ({ e, a }))).find((x) => x.a.cites?.length && x.e.available !== false)
+  test.skip(!cited, 'No cited answers')
+  await page.goto(chatOf(cited!.e.id))
+  await page.getByTestId('chat-input').fill(cited!.a.questions[0])
+  await page.getByTestId('chat-send').click()
+  await expect(page.getByTestId('citations').last()).toBeVisible()
+  await page.getByTestId(`citation-${cited!.a.cites![0]}`).last().click()
+  await expect(page.getByTestId('citation-drawer')).toBeVisible()
+  await expect(page.getByTestId('citation-excerpt')).not.toBeEmpty()
 })
