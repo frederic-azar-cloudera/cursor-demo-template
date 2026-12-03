@@ -115,7 +115,8 @@ export function collectAssumptions(spec: DemoSpec): Assumption[] {
   const g = spec.governance
   g?.personas.forEach((x) => add(`governance.personas.${x.id}`, x, `Persona: ${x.name.en}`))
   g?.documents.forEach((x) => add(`governance.documents.${x.id}`, x, `Document: ${x.ref.en}`))
-  g?.actions.forEach((x) => add(`governance.actions.${x.id}`, x, `Action: ${x.label.en}`))
+  const docRef = (s: string) => s.replace(/\{doc\.([A-Za-z0-9_-]+)\}/g, (whole, id: string) => g?.documents.find((d) => d.id === id)?.ref.en ?? whole)
+  g?.actions.forEach((x) => add(`governance.actions.${x.id}`, x, `Action: ${docRef(x.label.en)}`))
   const rows = g?.records.rows.filter((r) => r.source === 'assumed') ?? []
   if (rows.length) out.push({ path: 'governance.records.rows', label: `Records: ${rows.length} of ${g!.records.rows.length} in ${g!.records.table}`, why: rows[0].why ?? '' })
   return out
