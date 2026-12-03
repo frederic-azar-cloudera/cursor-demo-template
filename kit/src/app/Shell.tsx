@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { PresenterBar } from '../components/PresenterBar'
 import { SideDock } from '../features/dock/SideDock'
 import { CitationDrawer } from '../features/governance/citations'
+import { usePersonaFromUrl } from '../features/governance/persona'
 import { useT } from '../i18n'
 import { useDemo } from '../store'
 import { FULLSCREEN, homePath, visiblePages } from './pages'
@@ -63,6 +64,7 @@ export function Shell() {
   const pages = visiblePages(pack, mode)
   const path = location.pathname
   useClockTicker()
+  usePersonaFromUrl(location.search)
 
   const allowed = path.startsWith('/experts/') ? pack.spec.experts.length > 0 : FULLSCREEN.includes(path) || pages.some((p) => p.path === path)
   if (!allowed)

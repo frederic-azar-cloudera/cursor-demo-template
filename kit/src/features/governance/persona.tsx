@@ -1,4 +1,5 @@
 import { Lock, ShieldCheck } from 'lucide-react'
+import { useEffect } from 'react'
 import { Segmented } from '../../components/ui'
 import { useT } from '../../i18n'
 import { personaById } from '../../model/governance'
@@ -10,6 +11,15 @@ export function usePersona(): GovPersona | undefined {
   const { pack } = useT()
   const id = useDemo((s) => s.personaId)
   return personaById(pack.spec, id)
+}
+
+/** Follows `?persona=` in the route, so a link that changes only the hash still switches the viewer. */
+export function usePersonaFromUrl(search: string) {
+  const { pack } = useT()
+  const asked = new URLSearchParams(search).get('persona')
+  useEffect(() => {
+    if (asked && personaById(pack.spec, asked)) useDemo.getState().setPersona(asked)
+  }, [asked, pack])
 }
 
 /** Top-bar persona switch; each press moves to the next persona and is audited. */
