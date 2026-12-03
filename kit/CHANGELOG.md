@@ -20,6 +20,7 @@ An opt-in zero-trust governance layer. Packs without a `governance` section rend
 - **The assistant follows the row-level policy.** A scripted answer that names sites or regions outside the persona's `regionIds` is withheld, with a notice naming the regions, and the attempt is audited.
 - **Presenter.** Beats can set `persona` to switch the viewer.
 - **Incidents that started on an earlier day** show their start date wherever a start time is shown (`formatSince`), and durations of two days or more read in days.
+- **Top bar fits.** The persona switch shows its name from 1500 px and the title block can shrink further, so the bar no longer overflows in Arabic at laptop widths.
 - **Persona links.** The viewer follows `?persona=` when a link changes only the hash.
 - **Masked names** show as initials ("N. S.") in their own text direction, so masked Arabic names read correctly in the English table. The audit trail no longer marks the current viewer with a bare dot.
 - **Model label.** With `governance.model`, the model pill reads as the sovereign on-premises model with zero external calls instead of "Local engine".

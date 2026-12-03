@@ -108,7 +108,7 @@ export function TopBar() {
   return (
     <header className="no-print flex h-[5.2rem] shrink-0 items-center gap-2 border-b border-line bg-white px-3 sm:gap-4 sm:px-5" data-testid="top-bar">
       <img src={coBrand ? customer.logo : clouderaLogo} alt={coBrand ? p(customer.name) : 'Cloudera'} className={coBrand ? 'h-[2.6rem] w-auto sm:h-[3.2rem]' : 'h-[1.1rem] w-auto'} data-testid="brand-logo" />
-      <div className="me-auto hidden min-w-[9rem] flex-1 border-s border-line ps-4 leading-tight sm:block">
+      <div className="me-auto hidden min-w-[7rem] flex-1 border-s border-line ps-4 leading-tight sm:block">
         <h1 className="truncate text-[1.4rem] font-bold tracking-tight text-ink">{p(pack.spec.title)}</h1>
         <div className="truncate text-[0.85rem] text-muted">{p(pack.spec.subtitle)}</div>
       </div>

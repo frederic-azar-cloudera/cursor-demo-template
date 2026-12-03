@@ -33,7 +33,7 @@ export function PersonaSwitch() {
   return (
     <button
       type="button"
-      className="btn btn-ghost !gap-2 !px-3"
+      className="btn btn-ghost !gap-2 !px-2 min-[1500px]:!px-3"
       onClick={() => useDemo.getState().setPersona(next.id)}
       title={`${p(G.viewingAs)}: ${p(persona.name)} · ${p(persona.clearance)}`}
       aria-label={`${p(G.persona)}: ${p(persona.name)}`}
@@ -41,7 +41,7 @@ export function PersonaSwitch() {
       data-persona={persona.id}
     >
       <Icon size={16} className={persona.unmask ? 'text-secondary' : 'text-muted'} aria-hidden />
-      <span className="hidden max-w-[10rem] truncate text-[0.82rem] font-semibold xl:inline">{p(persona.name)}</span>
+      <span className="hidden max-w-[10rem] truncate text-[0.82rem] font-semibold min-[1500px]:inline">{p(persona.name)}</span>
     </button>
   )
 }
