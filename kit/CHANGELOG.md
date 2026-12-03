@@ -19,7 +19,9 @@ An opt-in zero-trust governance layer. Packs without a `governance` section rend
 - **Executive actions** appear on the governance page and in the site investigation. Running one marks the incident with its outcome (on the overview, incidents and investigation) and writes an audit entry; other personas see which clearance it requires.
 - **The assistant follows the row-level policy.** A scripted answer that names sites or regions outside the persona's `regionIds` is withheld, with a notice naming the regions, and the attempt is audited.
 - **Presenter.** Beats can set `persona` to switch the viewer.
-- **Incidents that started on an earlier day** show their start date in the overview list, and durations of two days or more read in days.
+- **Incidents that started on an earlier day** show their start date wherever a start time is shown (`formatSince`), and durations of two days or more read in days.
+- **Persona links.** The viewer follows `?persona=` when a link changes only the hash.
+- **Masked names** keep their own text direction, so masked Arabic names read correctly in the English table.
 - **Model label.** With `governance.model`, the model pill reads as the sovereign on-premises model with zero external calls instead of "Local engine".
 - **Gates** check every governance reference, the Arabic for every governance text, sources on personas, documents, actions and records, numbers and names in governance texts, and `{doc.ID}` placeholders. New unit tests and browser checks cover masking, row filtering, audited actions and citations.
 

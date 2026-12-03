@@ -79,6 +79,11 @@ export function formatMonthName(ms: number, locale: Locale): string {
   return fmt(locale, { month: 'long' }).format(shown(ms))
 }
 
+/** When something started, as a time on the same day as `clockMs` and as a short date before it. */
+export function formatSince(ms: number, clockMs: number, locale: Locale): string {
+  return ms < displayDayStart(clockMs) ? formatShortDate(ms, locale) : formatTime(ms, locale)
+}
+
 export function formatDuration(ms: number, locale: Locale): string {
   const total = Math.max(0, Math.round(ms / MINUTE))
   const h = Math.floor(total / 60)

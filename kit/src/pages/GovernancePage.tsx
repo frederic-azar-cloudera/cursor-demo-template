@@ -88,7 +88,7 @@ function RecordsCard() {
                     const v = cellValue(row, c, persona)
                     const text = typeof v.text === 'string' ? v.text : pick(v.text, locale)
                     return (
-                      <td key={c.id} className={`py-2 pe-3 ${c.pii ? 'num whitespace-nowrap' : 'text-body'}`} dir={c.pii ? 'ltr' : undefined} data-testid={c.pii ? `gov-cell-${row.id}-${c.id}` : undefined} data-masked={v.masked || undefined}>
+                      <td key={c.id} className={`py-2 pe-3 ${c.pii ? 'num whitespace-nowrap' : 'text-body'}`} dir={c.pii === 'name' ? 'auto' : c.pii ? 'ltr' : undefined} data-testid={c.pii ? `gov-cell-${row.id}-${c.id}` : undefined} data-masked={v.masked || undefined}>
                         {v.masked ? <span className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.78rem] text-muted">{text}</span> : text}
                       </td>
                     )
