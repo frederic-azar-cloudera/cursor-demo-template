@@ -10,6 +10,7 @@ import { ExecutivePack } from '../pages/ExecutivePack'
 import { ExpertIntro } from '../pages/ExpertIntro'
 import { ExpertsHome } from '../pages/ExpertsHome'
 import { ExpertWorkspace } from '../pages/ExpertWorkspace'
+import { GovernancePage } from '../pages/GovernancePage'
 import { OverviewPage } from '../pages/OverviewPage'
 import { PlanningPage } from '../pages/PlanningPage'
 import { SitesPage } from '../pages/SitesPage'
@@ -54,6 +55,7 @@ function Routed() {
           <Route path="planning" element={<PlanningPage />} />
           <Route path="briefs" element={<BriefsPage />} />
           <Route path="architecture" element={<ArchitecturePage />} />
+          <Route path="governance" element={<GovernancePage />} />
           <Route path="wall" element={<CommandWall />} />
           <Route path="pack" element={<ExecutivePack />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -3,9 +3,10 @@ import { useMemo } from 'react'
 import { StatusChip } from '../../components/ui'
 import { useT } from '../../i18n'
 import type { LiveIncident } from '../../model/live'
-import { formatDuration, formatTime } from '../../model/time'
+import { formatDuration, formatSince, formatTime } from '../../model/time'
 import { fmtNumber } from '../../pack'
 import { useDemo } from '../../store'
+import { OutcomeChip } from '../governance/actions'
 import { incidentsInWindow, restoration } from './siteModel'
 import { SITES } from './strings'
 
@@ -69,10 +70,11 @@ export function IncidentCard({ live, selected, onSelect }: { live: LiveIncident;
         </span>
       </div>
       <div className="mt-2 text-[0.98rem] font-semibold leading-snug text-ink">{p(inc.title)}</div>
+      <OutcomeChip incidentId={inc.id} />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8rem] text-muted">
         {site && <span>{pack.regionName(site.regionId, locale)}</span>}
         <span className="flex items-center gap-1">
-          <Clock size={12} /> <span className="num">{formatTime(live.startedMs, locale)}</span>
+          <Clock size={12} /> <span className="num">{formatSince(live.startedMs, clockMs, locale)}</span>
           {live.phase === 'active' && <span className="num">· {formatDuration(clockMs - live.startedMs, locale)}</span>}
           {live.phase === 'restored' && live.resolvedMs && <span className="num">→ {formatTime(live.resolvedMs, locale)}</span>}
         </span>

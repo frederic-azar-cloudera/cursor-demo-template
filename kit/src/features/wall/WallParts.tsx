@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { CountUp, StatusChip, STATUS_VAR } from '../../components/ui'
 import { useT } from '../../i18n'
 import { activeIncidents, alertsAt, type LiveKpi } from '../../model/live'
-import { formatDuration, formatHoursRange, formatTime, HOUR, toMs } from '../../model/time'
+import { formatDuration, formatHoursRange, formatSince, formatTime, HOUR, toMs } from '../../model/time'
 import { fmtNumber } from '../../pack'
 import { useDemo } from '../../store'
 import { W } from './strings'
@@ -55,7 +55,7 @@ export function WallIncidents({ minute }: { minute: number }) {
               <div className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[0.8rem] text-muted">
                 {site && <span>{pack.regionName(site.regionId, locale)}</span>}
                 <span className="inline-flex items-center gap-1">
-                  <Clock size={12} /> <span className="num">{formatTime(startedMs, locale)}</span> · {formatDuration(elapsed, locale)}
+                  <Clock size={12} /> <span className="num">{formatSince(startedMs, minute, locale)}</span> · {formatDuration(elapsed, locale)}
                 </span>
                 {i.affected && (
                   <span className="num font-semibold text-critical">

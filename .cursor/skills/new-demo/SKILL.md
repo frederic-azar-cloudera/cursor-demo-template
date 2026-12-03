@@ -75,7 +75,8 @@ Each step writes its part of the spec, then runs `npm run gates:spec -- --step N
    - the day moving: `clock.replay`, site `timeline` and `metrics` with `series`, KPI `series`, incident `resolved`, `timeline`, `cause`, `evidence`, `restoreHours`, `affected`, and `alerts`;
    - expert portraits (`kit:man-1` … `kit:woman-3` or an image in `public/`), `available`, `category` with `expertCategories`, `tags`, `intro`, `greeting`, `topics`, and a team from `specialists`;
    - `planning` (options with cost, benefit and hours, budget, windows, optional scenario and what-if) for the Response planning page;
-   - `history` series for questions about the past year, `report.records` for *Today's report*, `architecture` sources and apps, and `presenter.stories`.
+   - `history` series for questions about the past year, `report.records` for *Today's report*, `architecture` sources and apps, and `presenter.stories`;
+   - `governance` for demos about zero-trust data access or sovereign AI. It needs two or more `personas` (one masked and region-limited, one with `unmask`), synthetic `records` with personal columns, `lineage`, `policies`, cited `documents`, executive `actions` on incidents and seeded `audit`. Answers then add `cites`, and texts name documents with `{doc.ID}`. It switches on the Governance & Audit page and the persona switch.
    Every new item still needs `source`, Arabic text and numbers from the data; the gates check all of it.
 9. **Review.** Show a one-page summary:
    - customer, industry, languages and brand;

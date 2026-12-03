@@ -9,7 +9,7 @@ import { S } from '../features/planning/strings'
 import { usePlan } from '../features/planning/usePlan'
 import { WhatIfCard } from '../features/planning/WhatIfCard'
 import { useT } from '../i18n'
-import { formatTime } from '../model/time'
+import { formatSince, toMs } from '../model/time'
 import { fmtNumber } from '../pack'
 
 export function PlanningPage() {
@@ -43,7 +43,7 @@ export function PlanningPage() {
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1">
-                      <Clock size={11} /> {t('since')} <span className="num">{formatTime(i.startedMs, locale)}</span>
+                      <Clock size={11} /> {t('since')} <span className="num">{formatSince(i.startedMs, toMs(pack.spec.clock.observedAt), locale)}</span>
                     </span>
                   </span>
                 </span>

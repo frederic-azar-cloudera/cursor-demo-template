@@ -26,7 +26,7 @@ When no scripted answer matches well, the engine composes one from the data (sta
 
 ## Grounding
 
-- Every number comes from a placeholder: `{kpi.ID}` reads as "8 of 17 monitored sites", `{kpi.ID.value}` as "8", and `{fact.ID}` as "18,400 customers".
+- Every number comes from a placeholder: `{kpi.ID}` reads as "8 of 17 monitored sites", `{kpi.ID.value}` as "8", and `{fact.ID}` as "18,400 customers". In a pack with `governance`, `{doc.ID}` reads as the document reference ("Directive 402-B"), and an answer that relies on documents lists their ids in `cites` so they show as inspectable sources.
 - Every site and region name comes from `{site.ID}` and `{region.ID}`.
 - Times (09:15) and years (1990) may be typed in. The gates reject any other typed number.
 - If the story needs a number that isn't a key figure, add it to `facts` with its source.

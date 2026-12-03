@@ -15,6 +15,7 @@ const pages = [
   ['planning', '/planning', !!spec.planning?.options?.length],
   ['briefs', '/briefs', spec.experts.length > 0],
   ['architecture', '/architecture', true],
+  ['governance', '/governance', !!spec.governance],
   ['wall', '/wall', true],
   ['pack', '/pack', true],
 ].filter(([id, , show]) => show && !hidden.includes(id))

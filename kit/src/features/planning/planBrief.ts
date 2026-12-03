@@ -1,5 +1,5 @@
 import type { BriefSection } from '../briefs/briefDoc'
-import { formatHoursRange, formatTime } from '../../model/time'
+import { formatHoursRange, formatSince, toMs } from '../../model/time'
 import { fmtNumber, pick, render, type Pack } from '../../pack'
 import type { Locale } from '../../types'
 import { S } from './strings'
@@ -10,7 +10,7 @@ export function incidentLine(pack: Pack, i: PlanView['incidents'][number], local
   const site = pack.site(i.incident.siteId)
   const name = site ? pick(site.name, locale) : ''
   const where = site ? (title.includes(name) ? ` (${pack.regionName(site.regionId, locale)})` : ` — ${name}, ${pack.regionName(site.regionId, locale)}`) : ''
-  return `${title}${where} · ${locale === 'ar' ? 'منذ' : 'since'} ${formatTime(i.startedMs, locale)}`
+  return `${title}${where} · ${locale === 'ar' ? 'منذ' : 'since'} ${formatSince(i.startedMs, toMs(pack.spec.clock.observedAt), locale)}`
 }
 
 export function planHeadline(view: PlanView, locale: Locale) {
