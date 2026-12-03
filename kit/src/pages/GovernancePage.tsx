@@ -82,14 +82,18 @@ function RecordsCard() {
             <tbody>
               {visible.map((row) => (
                 <tr key={row.id} className="fade-up border-b border-line/60 align-top last:border-0" data-testid={`gov-row-${row.id}`} data-region={row.regionId}>
-                  <td className="num py-2 pe-3 text-muted">{formatTime(toMs(row.at), locale)}</td>
+                  <td className="py-2 pe-3 text-muted">
+                    <span className="num">{formatTime(toMs(row.at), locale)}</span>
+                  </td>
                   <td className="py-2 pe-3 text-body">{pack.regionName(row.regionId, locale)}</td>
                   {g.records.columns.map((c) => {
                     const v = cellValue(row, c, persona)
                     const text = typeof v.text === 'string' ? v.text : pick(v.text, locale)
                     return (
-                      <td key={c.id} className={`py-2 pe-3 ${c.pii ? 'num whitespace-nowrap' : 'text-body'}`} dir={c.pii === 'name' ? 'auto' : c.pii ? 'ltr' : undefined} data-testid={c.pii ? `gov-cell-${row.id}-${c.id}` : undefined} data-masked={v.masked || undefined}>
-                        {v.masked ? <span className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.78rem] text-muted">{text}</span> : text}
+                      <td key={c.id} className={`py-2 pe-3 ${c.pii ? 'whitespace-nowrap' : 'text-body'}`} data-testid={c.pii ? `gov-cell-${row.id}-${c.id}` : undefined} data-masked={v.masked || undefined}>
+                        <span className={`${c.pii && c.pii !== 'name' ? 'num' : ''} ${v.masked ? 'rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.78rem] text-muted' : ''}`} dir={c.pii === 'name' ? 'auto' : undefined}>
+                          {text}
+                        </span>
                       </td>
                     )
                   })}
@@ -196,16 +200,18 @@ export function AuditLog({ limit }: { limit?: number }) {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.seq} className="border-b border-line/60 align-top last:border-0" data-testid={`gov-audit-${e.seq}`}>
-                  <td className="num py-1.5 pe-3 text-muted">{formatTime(e.atMs, locale)}</td>
+                  <td className="py-1.5 pe-3 text-muted">
+                    <span className="num">{formatTime(e.atMs, locale)}</span>
+                  </td>
                   <td className="py-1.5 pe-3 font-medium text-ink">
                     {p(personaById(pack.spec, e.personaId)?.name)}
                   </td>
                   <td className="py-1.5 pe-3 text-body">{pick(e.action, locale)}</td>
-                  <td className="num py-1.5 pe-3 text-muted" dir="ltr">
-                    {e.object}
+                  <td className="py-1.5 pe-3 text-muted">
+                    <span className="num">{e.object}</span>
                   </td>
-                  <td className="py-1.5 font-mono text-[0.72rem] text-muted" dir="ltr" title={`${e.prev} → ${e.hash}`}>
-                    {e.hash}
+                  <td className="py-1.5 font-mono text-[0.72rem] text-muted" title={`${e.prev} → ${e.hash}`}>
+                    <span className="num">{e.hash}</span>
                   </td>
                 </tr>
               ))}

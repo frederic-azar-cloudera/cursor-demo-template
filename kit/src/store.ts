@@ -300,6 +300,8 @@ export const useDemo = create<DemoState>((set, get) => ({
   logAudit: (action, object) => {
     const s = get()
     if (!s.personaId) return
+    const last = s.audit.at(-1)
+    if (last && last.atMs === s.clockMs && last.personaId === s.personaId && last.object === object && last.action.en === action.en) return
     set({ audit: [...s.audit, chainEntry(s.audit.at(-1), { atMs: s.clockMs, personaId: s.personaId, action, object })] })
   },
   takeAction: (actionId, incidentId, label) => {
