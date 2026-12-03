@@ -48,12 +48,12 @@
   "geo": "sa-adm1",
   "vocabulary": {
     "entity": {
-      "en": "Site",
-      "ar": "الموقع"
+      "en": "Sector",
+      "ar": "القطاع"
     },
     "entityPlural": {
-      "en": "Sites",
-      "ar": "المواقع"
+      "en": "Sectors",
+      "ar": "القطاعات"
     },
     "group": {
       "en": "Region",
@@ -5901,8 +5901,8 @@
     ],
     "model": {
       "label": {
-        "en": "Sovereign model · on-premises",
-        "ar": "نموذج سيادي · داخل المنشأة"
+        "en": "Sovereign model · on-premises · air-gapped",
+        "ar": "نموذج سيادي · داخل المنشأة · معزول"
       },
       "residency": {
         "en": "Open-weights Arabic and English model on Cloudera AI Inference, in the Kingdom, air-gapped",
