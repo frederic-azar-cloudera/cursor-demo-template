@@ -24,7 +24,7 @@ export function maskValue(value: string, kind: PiiKind): string {
   return value
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => `${[...w][0]}${'*'.repeat(Math.max(2, [...w].length - 1))}`)
+    .map((w) => `${[...w][0]}.`)
     .join(' ')
 }
 

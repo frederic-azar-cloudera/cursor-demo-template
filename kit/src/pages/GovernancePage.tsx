@@ -168,7 +168,6 @@ function PoliciesCard() {
 export function AuditLog({ limit }: { limit?: number }) {
   const { pack, p, locale } = useT()
   const audit = useDemo((s) => s.audit)
-  const me = useDemo((s) => s.personaId)
   const ok = useMemo(() => verifyChain(audit), [audit])
   const rows = [...audit].reverse().slice(0, limit)
   return (
@@ -200,7 +199,6 @@ export function AuditLog({ limit }: { limit?: number }) {
                   <td className="num py-1.5 pe-3 text-muted">{formatTime(e.atMs, locale)}</td>
                   <td className="py-1.5 pe-3 font-medium text-ink">
                     {p(personaById(pack.spec, e.personaId)?.name)}
-                    {e.personaId === me && <span className="ms-1 text-[0.68rem] text-muted">·</span>}
                   </td>
                   <td className="py-1.5 pe-3 text-body">{pick(e.action, locale)}</td>
                   <td className="num py-1.5 pe-3 text-muted" dir="ltr">

@@ -10,7 +10,8 @@ describe('masking', () => {
   it('keeps the last four digits of an ID and redacts phones', () => {
     expect(maskValue('1098763712', 'id')).toBe('XXXXXX3712')
     expect(maskValue('+966 50 123 4567', 'phone')).toBe('[REDACTED]')
-    expect(maskValue('Noura Saleh', 'name')).toBe('N**** S****')
+    expect(maskValue('Noura Saleh', 'name')).toBe('N. S.')
+    expect(maskValue('فهد ن.', 'name')).toBe('ف. ن.')
   })
 
   it('masks personal cells only for personas without unmask', () => {
