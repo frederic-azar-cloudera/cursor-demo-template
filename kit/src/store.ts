@@ -13,7 +13,9 @@ export interface ChatTurn {
   role: 'user' | 'expert' | 'note'
   text?: string
   answerId?: string
-  kind?: 'answer' | 'refusal' | 'fallback' | 'model'
+  kind?: 'answer' | 'refusal' | 'fallback' | 'model' | 'policy'
+  /** Regions the viewer's row-level policy withheld from this answer. */
+  withheld?: string[]
   suggestions?: string[]
   /** System line, e.g. who a question was handed to. */
   note?: Text

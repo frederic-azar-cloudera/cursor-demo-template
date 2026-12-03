@@ -1,4 +1,4 @@
-import { ArrowUp, ChevronDown, FileText, Loader2, Mic, ShieldAlert, ShieldCheck, Square, Volume2, Wrench } from 'lucide-react'
+import { ArrowUp, ChevronDown, FileText, Loader2, Lock, Mic, ShieldAlert, ShieldCheck, Square, Volume2, Wrench } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { prefersReducedMotion } from '../../components/ui'
 import { sendToExpert } from '../../conversation'
@@ -370,13 +370,22 @@ function FallbackBody({ turn, expert, onSend }: { turn: ChatTurn; expert: Expert
 }
 
 function ExpertTurn({ turn, fallbackExpert, latest, large, onSend }: { turn: ChatTurn; fallbackExpert: Expert; latest: boolean; large?: boolean; onSend: (q: string) => void }) {
-  const { pack, p, r } = useT()
+  const { pack, p, r, locale } = useT()
   const report = useDemo((s) => s.mode === 'report')
   const expert = expertById(pack.spec, turn.expertId) ?? fallbackExpert
   const isModel = turn.kind === 'model' || turn.modelText !== undefined || turn.stream !== undefined
-  const hasBody = turn.kind === 'refusal' || turn.kind === 'fallback' || isModel || !!turn.generated || !!turn.answerId
+  const hasBody = turn.kind === 'refusal' || turn.kind === 'policy' || turn.kind === 'fallback' || isModel || !!turn.generated || !!turn.answerId
   let body: ReactNode = null
-  if (turn.kind === 'refusal')
+  if (turn.kind === 'policy')
+    body = (
+      <div className="flex items-start gap-2" data-testid="chat-policy">
+        <Lock size={18} className="mt-0.5 shrink-0 text-secondary" aria-hidden />
+        <span>
+          <span className="font-semibold text-ink">{p(G.withheld)}</span> {p(G.withheldBody)} <span className="font-semibold">{(turn.withheld ?? []).map((id) => pack.regionName(id, locale)).join(' · ')}</span>. {p(G.withheldLogged)}
+        </span>
+      </div>
+    )
+  else if (turn.kind === 'refusal')
     body = (
       <div className="flex items-start gap-2" data-testid="chat-refusal">
         <ShieldAlert size={18} className="mt-0.5 shrink-0 text-secondary" aria-hidden />

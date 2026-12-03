@@ -299,6 +299,7 @@ export function checkSpec(raw: unknown, opts: { upToStep?: number; assetExists?:
       if (b.page && !PAGE_IDS.includes(b.page)) err('presenter', `${path}.page`, `Unknown page "${b.page}". Use ${PAGE_IDS.join(', ')}`)
       if (b.page && spec.hidePages?.includes(b.page)) err('presenter', `${path}.page`, `Page "${b.page}" is hidden by hidePages`)
       if (b.page === 'governance' && !spec.governance) err('presenter', `${path}.page`, 'The governance page needs a governance section')
+      if (b.persona && !spec.governance?.personas.some((x) => x.id === b.persona)) err('presenter', `${path}.persona`, `Unknown persona "${b.persona}"`)
       if (b.siteId && has(4) && !spec.sites?.some((s) => s.id === b.siteId)) err('presenter', `${path}.siteId`, `Unknown site "${b.siteId}"`)
       if (b.regionId && has(3) && !spec.regions?.some((r) => r.id === b.regionId)) err('presenter', `${path}.regionId`, `Unknown region "${b.regionId}"`)
       if (b.clock && !LOCAL_TIME.test(b.clock)) err('presenter', `${path}.clock`, 'Use HH:MM or YYYY-MM-DDTHH:MM local time')

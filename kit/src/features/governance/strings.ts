@@ -57,6 +57,9 @@ export const G = {
   findings: { en: 'Findings', ar: 'النتائج' },
   sources: { en: 'Sources', ar: 'المصادر' },
   actionsTaken: { en: 'Executive actions taken', ar: 'الإجراءات التنفيذية المتخذة' },
+  withheld: { en: 'Withheld by row-level policy.', ar: 'محجوبة بموجب سياسة الصفوف.' },
+  withheldBody: { en: 'This answer draws on data your clearance does not cover:', ar: 'تستند هذه الإجابة إلى بيانات لا يشملها تصريحك:' },
+  withheldLogged: { en: 'The request is recorded in the audit trail.', ar: 'تم تسجيل الطلب في سجل التدقيق.' },
   zeroExternal: { en: '0 external calls', ar: '0 اتصالات خارجية' },
   you: { en: 'Current persona', ar: 'الهوية الحالية' },
 } satisfies Record<string, Text>

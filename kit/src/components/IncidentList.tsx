@@ -1,4 +1,5 @@
 import { OutcomeChip } from '../features/governance/actions'
+import { formatShortDate, toMs } from '../model/time'
 import { SEVERITY_RANK } from '../pack'
 import { useT } from '../i18n'
 import { useDemo } from '../store'
@@ -27,7 +28,7 @@ export function IncidentList() {
                 </div>
                 <div className="mt-1 text-[0.84rem] text-muted">
                   {site ? `${p(site.name)} · ${pack.regionName(site.regionId, locale)} · ` : ''}
-                  {t('since')} <span className="num">{i.started}</span>
+                  {t('since')} <span className="num">{i.started.length > 5 && i.started.slice(0, 10) !== pack.spec.clock.observedAt.slice(0, 10) ? formatShortDate(toMs(i.started), locale) : i.started.slice(-5)}</span>
                   {i.role && <span className="ms-2 chip bg-surface-2 !py-0 text-[0.7rem] text-secondary">{t(i.role)}</span>}
                 </div>
                 <div className="mt-1 text-[0.86rem] text-body">{r(i.impact)}</div>

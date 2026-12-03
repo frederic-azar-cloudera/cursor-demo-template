@@ -3,7 +3,7 @@ import water from '../../../samples/water/demo-spec.json'
 import { definePack, render } from '../pack'
 import type { DemoSpec } from '../types'
 import { governanceFixture } from './governance.fixture'
-import { canSeeRegion, cellValue, chainEntry, maskValue, recordsAt, verifyChain, type AuditEntry } from './governance'
+import { canSeeRegion, cellValue, chainEntry, maskValue, recordsAt, verifyChain, withheldRegions, type AuditEntry } from './governance'
 import { toMs } from './time'
 
 describe('masking', () => {
@@ -54,5 +54,17 @@ describe('document placeholders', () => {
     const pack = definePack(spec)
     expect(render(pack, 'Under {doc.d1}', 'en')).toBe('Under Directive 1-A')
     expect(render(pack, 'بموجب {doc.d1}', 'ar')).toBe('بموجب التوجيه 1-A')
+  })
+})
+
+describe('assistant row-level policy', () => {
+  it('names the regions an answer draws on outside the persona regions', () => {
+    const spec = structuredClone(water) as DemoSpec
+    spec.governance = governanceFixture(spec)
+    const [analyst, advisor] = spec.governance.personas
+    const other = spec.sites.find((s) => s.regionId !== analyst.regionIds![0])!
+    const texts = [{ en: `Look at {site.${other.id}} and {region.${analyst.regionIds![0]}}` }]
+    expect(withheldRegions(spec, analyst, texts)).toEqual([other.regionId])
+    expect(withheldRegions(spec, advisor, texts)).toEqual([])
   })
 })

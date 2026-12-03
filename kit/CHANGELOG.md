@@ -17,6 +17,9 @@ An opt-in zero-trust governance layer. Packs without a `governance` section rend
 - **Audit trail.** Append-only and hash-chained (each entry carries the digest of the one before it, verified on screen). Switching persona, querying the records, asking an expert, opening a citation, saving a brief and running an action are all recorded. `?persona=ID` opens the demo as that persona.
 - **Citations.** Cited answers show numbered source chips that open a drawer with the document excerpt, and can be saved as an executive brief with a Sources section. The situation brief lists executive actions taken and the directives behind them.
 - **Executive actions** appear on the governance page and in the site investigation. Running one marks the incident with its outcome (on the overview, incidents and investigation) and writes an audit entry; other personas see which clearance it requires.
+- **The assistant follows the row-level policy.** A scripted answer that names sites or regions outside the persona's `regionIds` is withheld, with a notice naming the regions, and the attempt is audited.
+- **Presenter.** Beats can set `persona` to switch the viewer.
+- **Incidents that started on an earlier day** show their start date in the overview list, and durations of two days or more read in days.
 - **Model label.** With `governance.model`, the model pill reads as the sovereign on-premises model with zero external calls instead of "Local engine".
 - **Gates** check every governance reference, the Arabic for every governance text, sources on personas, documents, actions and records, numbers and names in governance texts, and `{doc.ID}` placeholders. New unit tests and browser checks cover masking, row filtering, audited actions and citations.
 

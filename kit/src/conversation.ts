@@ -5,6 +5,7 @@ import { isArabic } from './engine/nlu'
 import { route } from './engine/routing'
 import { pickTeam } from './engine/team'
 import type { EngineContext } from './engine/words'
+import { personaById, withheldRegions } from './model/governance'
 import { pick, render, type Pack } from './pack'
 import { useDemo, type ChatTurn } from './store'
 import type { Expert, Locale, Text } from './types'
@@ -91,6 +92,13 @@ export async function sendToExpert(pack: Pack, expertId: string, question: strin
   }
   const expert = pack.spec.experts.find((e) => e.id === target) ?? pack.spec.experts[0]
   const local = answerLocal(pack, target, question, ctx)
+  const scripted = local.kind === 'answer' ? expert.answers.find((a) => a.id === local.answerId) : undefined
+  const withheld = scripted ? withheldRegions(pack.spec, personaById(pack.spec, st.personaId), [scripted.lead, ...scripted.points]) : []
+  if (withheld.length) {
+    st.pushTurn(target, { role: 'expert', kind: 'policy', withheld })
+    st.logAudit({ en: 'Answer withheld by row-level policy', ar: 'حُجبت الإجابة بموجب سياسة الصفوف' }, withheld.join(', '))
+    return { expertId: target }
+  }
   const team = local.kind === 'answer' || local.kind === 'generated' ? pickTeam(pack, expert, local.intent) : []
   st.setBusyExpert(target)
   const id = st.pushTurn(target, { role: 'expert', pending: true, team })

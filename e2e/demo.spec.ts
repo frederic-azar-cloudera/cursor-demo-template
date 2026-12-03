@@ -197,11 +197,21 @@ test('governance: an executive action updates the incident and is audited', asyn
 test('governance: cited answers open the source document', async ({ page }) => {
   const cited = spec.experts.flatMap((e) => e.answers.map((a) => ({ e, a }))).find((x) => x.a.cites?.length && x.e.available !== false)
   test.skip(!cited, 'No cited answers')
-  await page.goto(chatOf(cited!.e.id))
+  await page.goto(chatOf(cited!.e.id, clear ? `&persona=${clear.id}` : ''))
   await page.getByTestId('chat-input').fill(cited!.a.questions[0])
   await page.getByTestId('chat-send').click()
   await expect(page.getByTestId('citations').last()).toBeVisible()
   await page.getByTestId(`citation-${cited!.a.cites![0]}`).last().click()
   await expect(page.getByTestId('citation-drawer')).toBeVisible()
   await expect(page.getByTestId('citation-excerpt')).not.toBeEmpty()
+})
+
+test('governance: the assistant withholds answers outside the persona regions', async ({ page }) => {
+  const limited = gov?.personas.find((p) => p.regionIds?.length)
+  const outside = spec.experts.flatMap((e) => e.answers.map((a) => ({ e, a }))).find((x) => x.e.available !== false && /\{(site|region)\./.test(x.a.lead.en) && [x.a.lead, ...x.a.points].some((t) => [...t.en.matchAll(/\{(site|region)\.([A-Za-z0-9_-]+)\}/g)].some((m) => !limited!.regionIds!.includes(m[1] === 'region' ? m[2] : (spec.sites.find((s) => s.id === m[2])?.regionId ?? '')))))
+  test.skip(!limited || !outside, 'No row-level persona or no answer outside its regions')
+  await page.goto(chatOf(outside!.e.id, `&persona=${limited!.id}`))
+  await page.getByTestId('chat-input').fill(outside!.a.questions[0])
+  await page.getByTestId('chat-send').click()
+  await expect(page.getByTestId('chat-policy')).toBeVisible()
 })

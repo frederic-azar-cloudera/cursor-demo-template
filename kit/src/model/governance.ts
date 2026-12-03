@@ -78,6 +78,18 @@ export function verifyChain(entries: AuditEntry[]): boolean {
   return true
 }
 
+/** Regions an answer draws on, from its {site.ID} and {region.ID} placeholders, that the persona may not see. */
+export function withheldRegions(spec: DemoSpec, persona: GovPersona | undefined, texts: { en: string; ar?: string }[]): string[] {
+  if (!persona?.regionIds) return []
+  const out = new Set<string>()
+  for (const t of texts)
+    for (const m of `${t.en} ${t.ar ?? ''}`.matchAll(/\{(site|region)\.([A-Za-z0-9_-]+)\}/g)) {
+      const region = m[1] === 'region' ? m[2] : spec.sites.find((s) => s.id === m[2])?.regionId
+      if (region && !persona.regionIds.includes(region)) out.add(region)
+    }
+  return [...out]
+}
+
 export function seedAudit(spec: DemoSpec): AuditEntry[] {
   const out: AuditEntry[] = []
   for (const s of spec.governance?.audit ?? []) out.push(chainEntry(out.at(-1), { atMs: toMs(s.at), personaId: s.personaId, action: s.action, object: s.object }))

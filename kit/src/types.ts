@@ -305,6 +305,8 @@ export interface Beat {
   /** Move the clock (Replay) to this local time. */
   clock?: LocalTime
   siteId?: string
+  /** Switch the viewer to this `governance.personas` id. */
+  persona?: string
 }
 
 export interface Story {
