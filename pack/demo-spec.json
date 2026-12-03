@@ -517,8 +517,8 @@
       "regionId": "asir",
       "type": "tawasul-sector",
       "coordinates": [
-        42.52,
-        18.205
+        42.462,
+        18.188
       ],
       "status": "normal",
       "metrics": [
@@ -2021,8 +2021,8 @@
       "regionId": "asir",
       "type": "v30-project",
       "coordinates": [
-        42.54,
-        18.25
+        42.605,
+        18.15
       ],
       "status": "critical",
       "note": {
@@ -5030,7 +5030,7 @@
         "id": "advisor",
         "name": {
           "en": "Royal Advisor",
-          "ar": "المستشار في الديوان الملكي"
+          "ar": "المستشار الملكي"
         },
         "clearance": {
           "en": "Executive · all regions",
