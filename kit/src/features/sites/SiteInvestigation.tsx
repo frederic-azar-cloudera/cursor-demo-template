@@ -8,6 +8,8 @@ import { formatHoursRange, formatTime, toMs } from '../../model/time'
 import { fmtNumber } from '../../pack'
 import { useDemo } from '../../store'
 import type { IncidentStep, Site } from '../../types'
+import { ExecutiveActions, OutcomeChip } from '../governance/actions'
+import { G } from '../governance/strings'
 import { PhaseChip, RestorationBar } from './IncidentCards'
 import { MetricCard, MetricChart } from './MetricCharts'
 import { inWindow } from './siteModel'
@@ -210,6 +212,13 @@ function InvestigationDialog({ site }: { site: Site }) {
                     </p>
                   )}
                   <RestorationBar live={inc} clockMs={minute} />
+                  <OutcomeChip incidentId={inc.incident.id} />
+                  {pack.spec.governance?.actions.some((a) => a.incidentId === inc.incident.id) && (
+                    <div className="pt-1">
+                      <div className="eyebrow mb-1.5">{p(G.actions)}</div>
+                      <ExecutiveActions incidentId={inc.incident.id} />
+                    </div>
+                  )}
                 </div>
               </Card>
               <Card title={p(SITES.incidentTimeline)}>

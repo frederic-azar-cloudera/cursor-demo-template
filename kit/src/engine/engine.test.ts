@@ -16,6 +16,7 @@ import type { EngineContext, Generated } from './words'
 
 const root = join(__dirname, '../../..')
 const load = (path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as unknown
+const FLAGSHIP = 'samples/power/demo-spec.json'
 const PACKS = ['pack/demo-spec.json', ...readdirSync(join(root, 'samples')).map((d) => `samples/${d}/demo-spec.json`)]
 
 function setup(path: string): { pack: Pack; ctx: EngineContext } {
@@ -69,7 +70,7 @@ describe.each(PACKS)('scripted routing — %s', (path) => {
 describe('generated families on the flagship pack', () => {
   let pack: Pack
   let ctx: EngineContext
-  beforeEach(() => ({ pack, ctx } = setup('pack/demo-spec.json')))
+  beforeEach(() => ({ pack, ctx } = setup(FLAGSHIP)))
 
   const tools = () => [
     JSON.stringify(runTool(pack, 'get_kpis', {}, ctx, 'en')),
@@ -160,7 +161,7 @@ describe('sendToExpert', () => {
   beforeEach(() => useDemo.setState({ chats: {}, mode: 'experts', expertMode: { kind: 'local' }, busyExpertId: undefined }))
 
   it('fills a pending turn with the team and the scripted answer', async () => {
-    const { pack, ctx } = setup('pack/demo-spec.json')
+    const { pack, ctx } = setup(FLAGSHIP)
     useDemo.setState({ clockMs: ctx.clockMs })
     const out = await sendToExpert(pack, 'grid', 'What needs attention right now?')
     expect(out.expertId).toBe('grid')
@@ -172,7 +173,7 @@ describe('sendToExpert', () => {
   })
 
   it('hands off with a note in both threads and answers in the target', async () => {
-    const { pack, ctx } = setup('pack/demo-spec.json')
+    const { pack, ctx } = setup(FLAGSHIP)
     useDemo.setState({ clockMs: ctx.clockMs })
     const out = await sendToExpert(pack, 'planning', 'How many customers are still affected?')
     expect(out.expertId).toBe('customer')
@@ -183,7 +184,7 @@ describe('sendToExpert', () => {
   })
 
   it('refuses out-of-scope topics', async () => {
-    const { pack } = setup('pack/demo-spec.json')
+    const { pack } = setup(FLAGSHIP)
     const kw = pack.spec.refusals.topics[0].keywords[0]
     await sendToExpert(pack, 'grid', `Tell me about ${kw}`)
     expect(useDemo.getState().chats.grid.at(-1)).toMatchObject({ kind: 'refusal', team: [] })

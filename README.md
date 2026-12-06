@@ -4,7 +4,8 @@ A Cloudera-branded template for executive AI demos. Every demo built from it sha
 
 | | |
 |---|---|
-| **Pages** | Digital experts (home, intro, chat with a team of AI specialists), Executive overview (live map and key figures), Incidents & sites (with site investigation), Response planning (budget, window and what-if), Executive briefs, Technology architecture (Cloudera platform), Command wall, Executive pack. A pack shows only the pages it has data for |
+| **Pages** | Digital experts (home, intro, chat with a team of AI specialists), Executive overview (live map and key figures), Incidents & sites (with site investigation), Response planning (budget, window and what-if), Executive briefs, Technology architecture (Cloudera platform), Governance & audit (optional), Command wall, Executive pack. A pack shows only the pages it has data for |
+| **Governance** | Optional: viewer personas with clearances, personal data masked and rows filtered per persona, lineage, applied Ranger and Atlas policies, cited documents, executive actions and a hash-chained audit trail |
 | **Modes** | *Today's report* (counts only) or *With Digital Experts*; a clock with Real time and Replay so every figure, status and incident follows the time of day |
 | **Model** | Answers from the local engine out of the box; connect an OpenAI model (server-side key) and its answers are checked against the data before they are shown |
 | **Fits** | Any industry: starters for power, water, telecom, aviation, banking, retail and healthcare, with a generic starter for everything else. The demo's own wording ("Branch", "Business line") replaces "Site" and "Region" |

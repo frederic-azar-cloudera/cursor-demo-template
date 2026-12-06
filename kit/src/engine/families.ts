@@ -1,7 +1,7 @@
 import { kpiPhrase, type Pack } from '../pack'
 import { activeIncidents, incidentAt, kpiAt, metricAt, prioritySites, siteAt, sitesAt } from '../model/live'
 import { evaluatePlan, planOptions, type ExclusionReason } from '../model/planning'
-import { formatHoursRange, formatTime, toMs } from '../model/time'
+import { formatHoursRange, formatSince, formatTime, toMs } from '../model/time'
 import type { Incident, Kpi, Locale, Site } from '../types'
 import type { Parsed } from './nlu'
 import { cap, dec, L, num, sevWord, SOURCE, terms, tx, type EngineContext, type Generated } from './words'
@@ -53,7 +53,7 @@ export const incident: Family = (pack, p, ctx) => {
   if (!chosen) return undefined
   const live = incidentAt(chosen, ctx.clockMs)
   const site = pack.site(chosen.siteId)
-  const started = formatTime(live.startedMs, locale)
+  const started = formatSince(live.startedMs, ctx.clockMs, locale)
   const phase =
     live.phase === 'restored'
       ? L(locale, `restored at ${formatTime(live.resolvedMs!, locale)}`, `استُعيدت الخدمة عند ${formatTime(live.resolvedMs!, locale)}`)

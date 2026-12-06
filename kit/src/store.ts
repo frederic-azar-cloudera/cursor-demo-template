@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { chainEntry, seedAudit, type AuditEntry } from './model/governance'
 import { HOUR, setDisplayOffset, toMs, type TimeWindow } from './model/time'
 import type { DemoSpec, Locale, Severity, Text, ViewId } from './types'
 
@@ -12,7 +13,9 @@ export interface ChatTurn {
   role: 'user' | 'expert' | 'note'
   text?: string
   answerId?: string
-  kind?: 'answer' | 'refusal' | 'fallback' | 'model'
+  kind?: 'answer' | 'refusal' | 'fallback' | 'model' | 'policy'
+  /** Regions the viewer's row-level policy withheld from this answer. */
+  withheld?: string[]
   suggestions?: string[]
   /** System line, e.g. who a question was handed to. */
   note?: Text
@@ -103,6 +106,16 @@ export interface DemoState {
   /** Whether answers come from the local engine or the connected OpenAI model. */
   expertMode: { kind: 'local' | 'model'; model?: string }
   contextOpen: boolean
+  /** Viewer persona of the governance layer. */
+  personaId?: string
+  /** Append-only, hash-chained audit trail. */
+  audit: AuditEntry[]
+  /** Executive actions taken, by incident id: the latest outcome shown on the incident. */
+  incidentOverrides: Record<string, { actionId: string; atMs: number }>
+  /** When each executive action was taken, by action id. */
+  actionsTaken: Record<string, number>
+  /** Document open in the citation drawer. */
+  citationId?: string
 
   setLocale: (l: Locale) => void
   setView: (v: ViewId) => void
@@ -139,11 +152,16 @@ export interface DemoState {
   showToast: (text: Text) => void
   setExpertMode: (m: DemoState['expertMode']) => void
   setContextOpen: (o: boolean) => void
+  setPersona: (id: string) => void
+  logAudit: (action: Text, object: string) => void
+  takeAction: (actionId: string, incidentId: string, label: Text) => void
+  openCitation: (id?: string) => void
   reset: () => void
 }
 
 let seq = 0
 let packDefaults = { clockMs: 0, budget: 0, windowHours: 0, scenario: 0, whatIfInput: 0 }
+let govDefaults: { personaId?: string; audit: AuditEntry[] } = { audit: [] }
 /** Viewer's wall clock and the demo moment it is anchored to, for real-time mode. */
 let liveAnchor = { wall: 0, demo: 0 }
 
@@ -164,6 +182,9 @@ const initial = {
   actions: [],
   toast: undefined,
   contextOpen: true,
+  incidentOverrides: {},
+  actionsTaken: {},
+  citationId: undefined,
 }
 
 function query() {
@@ -178,6 +199,7 @@ function fromUrl(): Partial<DemoState> {
   if (['overview', 'report', 'experts'].includes(q.get('view') ?? '')) out.view = q.get('view') as ViewId
   if (q.get('mode') === 'report' || q.get('mode') === 'experts') out.mode = q.get('mode') as Mode
   if (q.get('motion') === 'reduced') out.reducedMotion = true
+  if (q.get('persona')) out.personaId = q.get('persona')!
   return out
 }
 
@@ -198,6 +220,7 @@ export const useDemo = create<DemoState>((set, get) => ({
   scenario: 0,
   whatIfInput: 0,
   expertMode: { kind: 'local' },
+  audit: [],
   ...initial,
   ...fromUrl(),
   setLocale: (locale) => set({ locale }),
@@ -233,7 +256,10 @@ export const useDemo = create<DemoState>((set, get) => ({
     const start = at && /^\d{2}:\d{2}$/.test(at) ? toMs(at) : clockMs
     liveAnchor = { wall: Date.now(), demo: start }
     setDisplayOffset(clockLive ? Date.now() - start : 0)
-    set({ ...packDefaults, clockMs: start, replay, clockLive })
+    const g = spec.governance
+    const asked = q.get('persona')
+    govDefaults = { personaId: g ? (g.personas.some((x) => x.id === asked) ? asked! : g.defaultPersonaId) : undefined, audit: g ? seedAudit(spec) : [] }
+    set({ ...packDefaults, ...govDefaults, clockMs: start, replay, clockLive })
   },
   setClock: (ms) => {
     const { start, end } = get().replay
@@ -266,8 +292,28 @@ export const useDemo = create<DemoState>((set, get) => ({
   showToast: (text) => set({ toast: { text, nonce: ++seq } }),
   setExpertMode: (expertMode) => set({ expertMode }),
   setContextOpen: (contextOpen) => set({ contextOpen }),
+  setPersona: (personaId) => {
+    if (personaId === get().personaId) return
+    set({ personaId })
+    get().logAudit({ en: 'Switched viewer persona', ar: 'تبديل هوية المستخدم' }, personaId)
+  },
+  logAudit: (action, object) => {
+    const s = get()
+    if (!s.personaId) return
+    const last = s.audit.at(-1)
+    if (last && last.atMs === s.clockMs && last.personaId === s.personaId && last.object === object && last.action.en === action.en) return
+    set({ audit: [...s.audit, chainEntry(s.audit.at(-1), { atMs: s.clockMs, personaId: s.personaId, action, object })] })
+  },
+  takeAction: (actionId, incidentId, label) => {
+    set((s) => ({ incidentOverrides: { ...s.incidentOverrides, [incidentId]: { actionId, atMs: s.clockMs } }, actionsTaken: { ...s.actionsTaken, [actionId]: s.clockMs } }))
+    get().logAudit(label, `${incidentId} · ${actionId}`)
+  },
+  openCitation: (citationId) => {
+    set({ citationId })
+    if (citationId) get().logAudit({ en: 'Opened cited source', ar: 'فتح مصدر مستشهد به' }, citationId)
+  },
   reset: () => {
     setDisplayOffset(0)
-    set({ ...initial, ...packDefaults, clockLive: false, clockPlaying: false })
+    set({ ...initial, ...packDefaults, ...govDefaults, clockLive: false, clockPlaying: false })
   },
 }))

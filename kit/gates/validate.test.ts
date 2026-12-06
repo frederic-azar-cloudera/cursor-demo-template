@@ -7,6 +7,7 @@ import { ask } from '../src/engine'
 import { vocabularyTerms } from '../src/terms'
 import { definePack, render } from '../src/pack'
 import type { DemoSpec } from '../src/types'
+import { governanceFixture } from '../src/model/governance.fixture'
 import { checkSpec, nameKey, type GateId } from './validate'
 
 const clone = (): DemoSpec => structuredClone(water) as DemoSpec
@@ -390,5 +391,72 @@ describe('vocabulary', () => {
     const s = clone()
     s.vocabulary = v
     expect(definePack(s).assumptions.find((a) => a.path === 'sites.KHJ-D1')?.label).toMatch(/^Branch: /)
+  })
+})
+
+describe('gates on the governance layer', () => {
+  const withGov = () => {
+    const s = clone()
+    s.governance = governanceFixture(s)
+    return s
+  }
+
+  it('a pack with a governance section passes', () => {
+    expect(checkSpec(withGov()).issues.filter((i) => i.level === 'error')).toEqual([])
+  })
+
+  it('structure: catches unknown personas, regions, incidents and documents', () => {
+    const s = withGov()
+    const g = s.governance!
+    g.defaultPersonaId = 'nobody'
+    g.personas[0].regionIds = ['atlantis']
+    g.actions[0].incidentId = 'nothing'
+    g.actions[0].personaIds = ['ghost']
+    g.actions[0].cites = ['missing']
+    s.experts[0].answers[0].cites = ['missing']
+    const msgs = errorsIn(s, 'structure').map((e) => e.message)
+    expect(msgs).toEqual(
+      expect.arrayContaining(['Unknown persona "nobody"', 'Unknown region "atlantis"', 'Unknown incident "nothing"', 'Unknown persona "ghost"', 'Unknown document "missing"']),
+    )
+  })
+
+  it('structure: an answer cannot cite documents when the pack has none', () => {
+    const s = clone()
+    s.experts[0].answers[0].cites = ['d1']
+    expect(errorsIn(s, 'structure').map((e) => e.message)).toEqual([expect.stringContaining('no governance documents')])
+  })
+
+  it('structure: personal values are plain strings and rows use known columns', () => {
+    const s = withGov()
+    s.governance!.records.rows[0].values.nid = { en: '1', ar: '1' }
+    s.governance!.records.rows[0].values.extra = 'x'
+    expect(errorsIn(s, 'structure').map((e) => e.message)).toEqual(expect.arrayContaining(['Personal values are plain strings, so they can be masked', 'Unknown column "extra"']))
+  })
+
+  it('languages: walks governance texts', () => {
+    const s = withGov()
+    delete s.governance!.documents[0].excerpt.ar
+    expect(errorsIn(s, 'languages').map((e) => e.path)).toEqual(['governance.documents[0].excerpt'])
+  })
+
+  it('numbers: catches a directive number typed into an action instead of {doc.ID}', () => {
+    const s = withGov()
+    s.governance!.actions[0].label.en = 'Escalate Directive 1-A'
+    expect(errorsIn(s, 'numbers').map((e) => e.path)).toEqual(['governance.actions.escalate.label.en'])
+    s.governance!.actions[0].label.en = 'Escalate {doc.nope}'
+    expect(errorsIn(s, 'numbers').map((e) => e.message)).toEqual(['{doc.nope} does not match any doc'])
+  })
+
+  it('sources: covers personas, documents, actions and records', () => {
+    const s = withGov()
+    delete s.governance!.personas[0].why
+    delete s.governance!.records.rows[0].why
+    expect(errorsIn(s, 'sources').map((e) => e.path)).toEqual(['governance.personas[0]', 'governance.records.rows[0]'])
+  })
+
+  it('presenter: the governance page needs a governance section', () => {
+    const s = clone()
+    s.presenter.beats[0].page = 'governance'
+    expect(errorsIn(s, 'presenter').map((e) => e.message)).toEqual(['The governance page needs a governance section'])
   })
 })

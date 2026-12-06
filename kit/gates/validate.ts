@@ -87,11 +87,13 @@ export function nameKey(s: string) {
     .replace(/[\s\-'’.]/g, '')
 }
 
-const PLACEHOLDER = /\{(kpi|fact|site|region)\.([A-Za-z0-9_-]+)(\.value)?\}/g
+const PLACEHOLDER = /\{(kpi|fact|site|region|doc)\.([A-Za-z0-9_-]+)(\.value)?\}/g
 /** HH:MM on the observed day, or a full local YYYY-MM-DDTHH:MM. */
 const LOCAL_TIME = /^(\d{4}-\d{2}-\d{2}T)?\d{2}:\d{2}$/
 const SEVERITIES = ['normal', 'watch', 'critical']
-const PAGE_IDS = ['experts', 'overview', 'sites', 'planning', 'briefs', 'architecture']
+const PAGE_IDS = ['experts', 'overview', 'sites', 'planning', 'briefs', 'architecture', 'governance']
+const PII = ['id', 'phone', 'name']
+const LINEAGE_NODES = ['stream', 'iceberg', 'view', 'ai']
 const VIEW_IDS = ['overview', 'report', 'experts']
 const STAGES = ['lead', 'analysis', 'planning', 'validation', 'briefing']
 
@@ -279,9 +281,12 @@ export function checkSpec(raw: unknown, opts: { upToStep?: number; assetExists?:
         if (!a.questions.length) err('structure', `experts.${e.id}.answers.${a.id}`, 'Answer has no question phrasings')
         for (const f of a.followUps ?? []) if (!ids.has(f)) err('structure', `experts.${e.id}.answers.${a.id}.followUps`, `Unknown follow-up "${f}"`)
         if (languages.includes('ar') && !a.questions.some((q) => /[\u0600-\u06FF]/.test(q))) warn('languages', `experts.${e.id}.answers.${a.id}.questions`, 'No Arabic phrasing, so Arabic questions may not route here')
+        const docs = new Set((spec.governance?.documents ?? []).map((d) => d.id))
+        for (const c of a.cites ?? []) if (!docs.has(c)) err('structure', `experts.${e.id}.answers.${a.id}.cites`, spec.governance ? `Unknown document "${c}"` : `Cites "${c}" but the pack has no governance documents`)
       }
     }
     if (!spec.refusals?.topics?.length) warn('structure', 'refusals', 'No refusal topics')
+    if (spec.governance) checkGovernance(spec, day, has, err, warn)
   }
 
   if (has(8)) {
@@ -293,6 +298,8 @@ export function checkSpec(raw: unknown, opts: { upToStep?: number; assetExists?:
       if (!VIEW_IDS.includes(b.view)) err('presenter', `${path}.view`, `Unknown view "${b.view}". Use ${VIEW_IDS.join(', ')}`)
       if (b.page && !PAGE_IDS.includes(b.page)) err('presenter', `${path}.page`, `Unknown page "${b.page}". Use ${PAGE_IDS.join(', ')}`)
       if (b.page && spec.hidePages?.includes(b.page)) err('presenter', `${path}.page`, `Page "${b.page}" is hidden by hidePages`)
+      if (b.page === 'governance' && !spec.governance) err('presenter', `${path}.page`, 'The governance page needs a governance section')
+      if (b.persona && !spec.governance?.personas.some((x) => x.id === b.persona)) err('presenter', `${path}.persona`, `Unknown persona "${b.persona}"`)
       if (b.siteId && has(4) && !spec.sites?.some((s) => s.id === b.siteId)) err('presenter', `${path}.siteId`, `Unknown site "${b.siteId}"`)
       if (b.regionId && has(3) && !spec.regions?.some((r) => r.id === b.regionId)) err('presenter', `${path}.regionId`, `Unknown region "${b.regionId}"`)
       if (b.clock && !LOCAL_TIME.test(b.clock)) err('presenter', `${path}.clock`, 'Use HH:MM or YYYY-MM-DDTHH:MM local time')
@@ -356,7 +363,7 @@ function checkLanguages(spec: DemoSpec, languages: Locale[], has: (n: number) =>
   const sections: [number, keyof DemoSpec][] = [
     [1, 'customer'], [1, 'title'], [1, 'subtitle'], [1, 'audience'], [3, 'regions'], [3, 'vocabulary'], [4, 'assetTypes'], [4, 'sites'], [4, 'report'],
     [5, 'kpis'], [5, 'facts'], [5, 'history'], [6, 'incidents'], [6, 'clock'], [6, 'alerts'], [6, 'planning'], [7, 'experts'], [7, 'refusals'],
-    [7, 'org'], [7, 'expertCategories'], [7, 'specialists'], [8, 'presenter'], [9, 'architecture'],
+    [7, 'org'], [7, 'expertCategories'], [7, 'specialists'], [7, 'governance'], [8, 'presenter'], [9, 'architecture'],
   ]
   for (const [step, key] of sections) {
     if (!has(step)) continue
@@ -379,6 +386,7 @@ function checkSources(spec: DemoSpec, has: (n: number) => boolean, err: Flag) {
   const lists: [number, string, Sourced[] | undefined][] = [
     [3, 'regions', spec.regions], [4, 'assetTypes', spec.assetTypes], [4, 'sites', spec.sites], [5, 'kpis', spec.kpis],
     [5, 'facts', spec.facts], [6, 'incidents', spec.incidents], [6, 'alerts', spec.alerts], [6, 'planning.options', spec.planning?.options], [7, 'experts', spec.experts],
+    [7, 'governance.personas', spec.governance?.personas], [7, 'governance.documents', spec.governance?.documents], [7, 'governance.actions', spec.governance?.actions], [7, 'governance.records.rows', spec.governance?.records?.rows],
   ]
   for (const [step, key, list] of lists) if (has(step)) (list ?? []).forEach((x, i) => check(`${key}[${i}]`, x))
 }
@@ -439,12 +447,84 @@ function textFields(spec: DemoSpec, has: (n: number) => boolean): { path: string
         a.points.forEach((p, n) => add(`experts.${e.id}.answers.${a.id}.points[${n}]`, p))
       }
     }
+  const g = spec.governance
+  if (has(7) && g) {
+    add('governance.records.label', g.records?.label)
+    g.personas?.forEach((x) => (add(`governance.personas.${x.id}.name`, x.name), add(`governance.personas.${x.id}.clearance`, x.clearance)))
+    g.lineage?.forEach((x, n) => (add(`governance.lineage[${n}].label`, x.label), add(`governance.lineage[${n}].detail`, x.detail)))
+    g.policies?.forEach((x) => (add(`governance.policies.${x.id}.label`, x.label), add(`governance.policies.${x.id}.text`, x.text)))
+    g.documents?.forEach((x) => (add(`governance.documents.${x.id}.title`, x.title), add(`governance.documents.${x.id}.excerpt`, x.excerpt)))
+    g.actions?.forEach((x) => (add(`governance.actions.${x.id}.label`, x.label), add(`governance.actions.${x.id}.outcome`, x.outcome)))
+  }
   if (has(8)) for (const { beat, path } of allBeats(spec)) add(`${path}.narration`, beat.narration)
   return out
 }
 
+function checkGovernance(spec: DemoSpec, day: string, has: (n: number) => boolean, err: Flag, warn: Flag) {
+  const g = spec.governance!
+  const seen = (list: { id: string }[] | undefined, path: string) => {
+    const ids = new Set<string>()
+    for (const x of list ?? []) {
+      if (ids.has(x.id)) err('structure', `${path}.${x.id}`, `Duplicate id "${x.id}"`)
+      ids.add(x.id)
+    }
+    return ids
+  }
+  const personas = seen(g.personas, 'governance.personas')
+  const docs = seen(g.documents, 'governance.documents')
+  seen(g.actions, 'governance.actions')
+  seen(g.policies, 'governance.policies')
+  const columns = seen(g.records?.columns, 'governance.records.columns')
+  seen(g.records?.rows, 'governance.records.rows')
+  const regions = new Set((spec.regions ?? []).map((r) => r.id))
+  const sites = new Set((spec.sites ?? []).map((s) => s.id))
+  const incidents = new Set((spec.incidents ?? []).map((i) => i.id))
+  if (!g.personas?.length) err('structure', 'governance.personas', 'Give at least one persona')
+  if (!personas.has(g.defaultPersonaId)) err('structure', 'governance.defaultPersonaId', `Unknown persona "${g.defaultPersonaId}"`)
+  if (g.personas?.length && !g.personas.some((x) => !x.unmask) && g.records?.columns?.some((c) => c.pii)) warn('structure', 'governance.personas', 'No persona sees masked data, so masking is never shown')
+  for (const x of g.personas ?? []) for (const id of x.regionIds ?? []) if (has(3) && !regions.has(id)) err('structure', `governance.personas.${x.id}.regionIds`, `Unknown region "${id}"`)
+  if (!g.records?.table?.trim()) err('structure', 'governance.records.table', 'Name the governed table, e.g. "tawasul.petitions"')
+  for (const c of g.records?.columns ?? []) if (c.pii && !PII.includes(c.pii)) err('structure', `governance.records.columns.${c.id}.pii`, `Unknown personal field kind "${c.pii}". Use ${PII.join(', ')}`)
+  for (const r of g.records?.rows ?? []) {
+    const p = `governance.records.rows.${r.id}`
+    if (has(3) && !regions.has(r.regionId)) err('structure', `${p}.regionId`, `Unknown region "${r.regionId}"`)
+    if (r.siteId && has(4) && !sites.has(r.siteId)) err('structure', `${p}.siteId`, `Unknown site "${r.siteId}"`)
+    if (has(4) && r.siteId && spec.sites.find((s) => s.id === r.siteId)?.regionId !== r.regionId) err('structure', `${p}.regionId`, `Site "${r.siteId}" is not in region "${r.regionId}"`)
+    if (!LOCAL_TIME.test(r.at)) err('structure', `${p}.at`, 'Use HH:MM or YYYY-MM-DDTHH:MM local time')
+    if (!SEVERITIES.includes(r.urgency)) err('status', `${p}.urgency`, `Unknown urgency "${r.urgency}". Use normal, watch or critical`)
+    for (const [k, v] of Object.entries(r.values ?? {})) {
+      const col = g.records.columns.find((c) => c.id === k)
+      if (!columns.has(k)) err('structure', `${p}.values.${k}`, `Unknown column "${k}"`)
+      else if (col?.pii && typeof v !== 'string') err('structure', `${p}.values.${k}`, 'Personal values are plain strings, so they can be masked')
+      else if (!col?.pii && typeof v === 'string' && spec.languages.includes('ar') && /\p{L}/u.test(v)) err('languages', `${p}.values.${k}`, 'Give descriptive values as { en, ar }')
+    }
+  }
+  const nodes = (g.lineage ?? []).map((l) => l.node)
+  for (const n of nodes) if (!LINEAGE_NODES.includes(n)) err('structure', 'governance.lineage', `Unknown lineage node "${n}". Use ${LINEAGE_NODES.join(', ')}`)
+  for (const x of g.policies ?? []) if (!['ranger', 'atlas'].includes(x.engine)) err('structure', `governance.policies.${x.id}.engine`, 'Engine is ranger or atlas')
+  for (const d of g.documents ?? []) {
+    if (!LOCAL_TIME.test(d.date)) err('structure', `governance.documents.${d.id}.date`, 'Use YYYY-MM-DDTHH:MM local time')
+    if (!d.ref?.en?.trim()) err('structure', `governance.documents.${d.id}.ref`, 'Give the reference as written in citations')
+  }
+  for (const a of g.actions ?? []) {
+    const p = `governance.actions.${a.id}`
+    if (has(6) && !incidents.has(a.incidentId)) err('structure', `${p}.incidentId`, `Unknown incident "${a.incidentId}"`)
+    if (!a.personaIds?.length) err('structure', `${p}.personaIds`, 'Say which personas may run this action')
+    for (const id of a.personaIds ?? []) if (!personas.has(id)) err('structure', `${p}.personaIds`, `Unknown persona "${id}"`)
+    for (const c of a.cites ?? []) if (!docs.has(c)) err('structure', `${p}.cites`, `Unknown document "${c}"`)
+  }
+  let last = ''
+  for (const [i, e] of (g.audit ?? []).entries()) {
+    const p = `governance.audit[${i}]`
+    if (!personas.has(e.personaId)) err('structure', `${p}.personaId`, `Unknown persona "${e.personaId}"`)
+    if (!LOCAL_TIME.test(e.at)) err('structure', `${p}.at`, 'Use HH:MM or YYYY-MM-DDTHH:MM local time')
+    else if (timeKey(e.at, day) < last) err('structure', p, 'Audit history must be oldest first')
+    else last = timeKey(e.at, day)
+  }
+}
+
 function checkNumbers(spec: DemoSpec, entries: NameEntry[] | undefined, languages: Locale[], has: (n: number) => boolean, err: Flag) {
-  const known = { kpi: new Set(spec.kpis.map((k) => k.id)), fact: new Set(spec.facts.map((f) => f.id)), site: new Set(spec.sites.map((s) => s.id)), region: new Set(spec.regions.map((r) => r.id)) }
+  const known = { kpi: new Set(spec.kpis.map((k) => k.id)), fact: new Set(spec.facts.map((f) => f.id)), site: new Set(spec.sites.map((s) => s.id)), region: new Set(spec.regions.map((r) => r.id)), doc: new Set((spec.governance?.documents ?? []).map((d) => d.id)) }
   const names = entries
   // Longest first, so "Riyadh North 247" is taken out whole before the region "Riyadh" can split it.
   const spellings = Object.fromEntries(

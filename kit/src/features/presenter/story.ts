@@ -49,6 +49,7 @@ export function applyBeat(beat: Beat, pack: Pack, locale: Locale, go: (path: str
     if (st.clockLive) st.setClockLive(false)
     st.setClock(toMs(beat.clock))
   }
+  if (beat.persona) st.setPersona(beat.persona)
   const path = beatPath(beat)
   st.selectRegion(beat.regionId)
   if (path === '/overview' && beat.spotlight && beat.siteId) {

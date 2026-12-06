@@ -1,5 +1,31 @@
 # @cloudera-demos/kit changelog
 
+## 0.4.0
+
+An opt-in zero-trust governance layer. Packs without a `governance` section render and gate exactly as before.
+
+- **Spec.** `governance` holds:
+  - `personas` with a clearance, optional `regionIds` (row-level policy) and `unmask`;
+  - a governed record set (`records`: table name, columns with `pii: id | phone | name`, rows that arrive with the clock);
+  - `lineage` (stream, Iceberg, view, AI), applied `policies` (Ranger or Atlas) and a cited `documents` corpus;
+  - executive `actions` on incidents, limited to the personas in `personaIds`;
+  - seeded `audit` history and an optional sovereign `model` label.
+  Answers gain `cites` (document ids), and every text can name a document with `{doc.ID}`.
+- **Persona switch** in the top bar and on the new **Governance & Audit** page (`/governance`, page id `governance`).
+  - The page shows the live records: National IDs keep their last four digits (`XXXXXX3712`), phones are redacted and names keep an initial unless the persona has `unmask`, and rows outside the persona's regions are withheld with a count.
+  - It also shows lineage, applied policies, executive actions and the audit trail.
+- **Audit trail.** Append-only and hash-chained (each entry carries the digest of the one before it, verified on screen). Switching persona, querying the records, asking an expert, opening a citation, saving a brief and running an action are all recorded. `?persona=ID` opens the demo as that persona.
+- **Citations.** Cited answers show numbered source chips that open a drawer with the document excerpt, and can be saved as an executive brief with a Sources section. The situation brief lists executive actions taken and the directives behind them.
+- **Executive actions** appear on the governance page and in the site investigation. Running one marks the incident with its outcome (on the overview, incidents and investigation) and writes an audit entry; other personas see which clearance it requires.
+- **The assistant follows the row-level policy.** A scripted answer that names sites or regions outside the persona's `regionIds` is withheld, with a notice naming the regions, and the attempt is audited.
+- **Presenter.** Beats can set `persona` to switch the viewer.
+- **Incidents that started on an earlier day** show their start date wherever a start time is shown (`formatSince`), and durations of two days or more read in days.
+- **Top bar fits.** The persona switch shows its name from 1500 px and the title block can shrink further, so the bar no longer overflows in Arabic at laptop widths.
+- **Persona links.** The viewer follows `?persona=` when a link changes only the hash.
+- **Masked names** show as initials ("N. S.") in their own text direction, so masked Arabic names read correctly in the English table. The audit trail no longer marks the current viewer with a bare dot.
+- **Model label.** With `governance.model`, the model pill reads as the sovereign on-premises model with zero external calls instead of "Local engine".
+- **Gates** check every governance reference, the Arabic for every governance text, sources on personas, documents, actions and records, numbers and names in governance texts, and `{doc.ID}` placeholders. New unit tests and browser checks cover masking, row filtering, audited actions and citations.
+
 ## 0.3.0
 
 Full parity with the original executive grid intelligence app, generic over the pack and branded Cloudera. Existing packs work unchanged; each new page appears only when the pack has its data.

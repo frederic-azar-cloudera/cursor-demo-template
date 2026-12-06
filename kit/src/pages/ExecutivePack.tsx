@@ -13,7 +13,7 @@ import '../features/wall/wall.css'
 import { useT } from '../i18n'
 import { activeIncidents, kpisAt, type LiveKpi } from '../model/live'
 import { whatIfAt } from '../model/planning'
-import { formatDate, formatHoursRange, formatTime, MINUTE, toMs } from '../model/time'
+import { formatDate, formatHoursRange, formatSince, formatTime, MINUTE, toMs } from '../model/time'
 import { fmtNumber } from '../pack'
 import { useDemo } from '../store'
 import type { Text } from '../types'
@@ -175,7 +175,7 @@ export function ExecutivePack() {
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 text-[0.98rem] text-muted">
                   {site && <span>{pack.regionName(site.regionId, locale)}</span>}
-                  <span className="num">{formatTime(startedMs, locale)}</span>
+                  <span className="num">{formatSince(startedMs, minute, locale)}</span>
                   {x.affected && (
                     <span className="num font-semibold text-critical">
                       {fmtNumber(x.affected.value, locale)} {p(x.affected.unit)}

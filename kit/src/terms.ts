@@ -62,6 +62,7 @@ export const UI = {
   navPlanning: { en: 'Response Planning', ar: 'تخطيط الاستجابة' },
   navBriefs: { en: 'Executive Briefs', ar: 'الموجزات التنفيذية' },
   navArchitecture: { en: 'Technology Architecture', ar: 'البنية التقنية' },
+  navGovernance: { en: 'Governance & Audit', ar: 'الحوكمة والتدقيق' },
   modeReport: { en: "Today's report", ar: 'تقرير اليوم' },
   modeExperts: { en: 'With Digital Experts', ar: 'مع الخبراء الرقميين' },
   windowToday: { en: 'Today', ar: 'اليوم' },

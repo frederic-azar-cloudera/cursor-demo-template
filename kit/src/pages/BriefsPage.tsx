@@ -55,7 +55,8 @@ export function BriefsPage() {
   const [selected, setSelected] = useState(briefs[0]?.id ?? SITUATION)
   const logos = useBriefLogos()
 
-  const situation = useMemo(() => situationBrief(pack, { clockMs: minute, budget, windowHours, scenario, actions }, locale), [pack, minute, budget, windowHours, scenario, actions, locale])
+  const taken = useDemo((s) => s.actionsTaken)
+  const situation = useMemo(() => situationBrief(pack, { clockMs: minute, budget, windowHours, scenario, actions, taken }, locale), [pack, minute, budget, windowHours, scenario, actions, taken, locale])
   const saved = briefs.find((b) => b.id === selected)
   const doc: BriefDoc = saved
     ? {

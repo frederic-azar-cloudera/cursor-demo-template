@@ -4,7 +4,7 @@ import { STATUS_SOFT, STATUS_VAR } from '../../components/ui'
 import { useT } from '../../i18n'
 import { fmtNumber } from '../../pack'
 import { activeIncidents, kpisAt, type LiveKpi } from '../../model/live'
-import { formatTime } from '../../model/time'
+import { formatSince, formatTime } from '../../model/time'
 import { useDemo } from '../../store'
 import type { Expert } from '../../types'
 import { teamOf } from './catalog'
@@ -84,7 +84,7 @@ export function ContextPanel({ expert }: { expert: Expert }) {
                     {s && <span>{pack.regionName(s.regionId, locale)}</span>}
                     <span className="inline-flex items-center gap-1">
                       <Clock size={11} aria-hidden />
-                      <span className="num">{formatTime(startedMs, locale)}</span>
+                      <span className="num">{formatSince(startedMs, clockMs, locale)}</span>
                     </span>
                     {i.affected && (
                       <span className="font-semibold text-critical">
